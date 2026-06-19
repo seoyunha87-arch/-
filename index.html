@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>출석 관리 시스템</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 로그인 페이지 -->
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-box">
+                    <h1>출석 관리 시스템</h1>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="studentId">학번</label>
+                            <input type="text" id="studentId" placeholder="학번을 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">비밀번호</label>
+                            <input type="password" id="password" placeholder="비밀번호를 입력하세요" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">로그인</button>
+                    </form>
+                    <div id="loginError" class="error-message"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 학생 대시보드 -->
+        <div id="studentDashboard" class="page">
+            <nav class="navbar">
+                <div class="navbar-content">
+                    <h2>출석 체크</h2>
+                    <div class="user-info">
+                        <span id="userName"></span>
+                        <button id="studentLogout" class="btn btn-secondary btn-sm">로그아웃</button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="student-content">
+                <div class="attendance-card">
+                    <h3>오늘의 수업</h3>
+                    <div id="todayClasses" class="classes-list">
+                        <!-- 동적으로 생성됨 -->
+                    </div>
+                    <div id="noClasses" class="empty-state">
+                        오늘 수업이 없습니다.
+                    </div>
+                </div>
+
+                <div class="attendance-history">
+                    <h3>내 출석 기록</h3>
+                    <button id="studentViewHistory" class="btn btn-secondary">기록 보기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 학생 출석 상세 -->
+        <div id="studentAttendanceDetail" class="page">
+            <nav class="navbar">
+                <div class="navbar-content">
+                    <button id="backToStudent" class="btn-back">← 돌아가기</button>
+                    <h2>출석 체크</h2>
+                </div>
+            </nav>
+
+            <div class="attendance-detail">
+                <div class="class-info" id="classInfo">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+
+                <div class="attendance-controls">
+                    <button id="presentBtn" class="btn btn-success btn-large">출석 (현장)</button>
+                    <button id="onlineBtn" class="btn btn-info btn-large">온라인 출석</button>
+                    <button id="earlyDepartureBtn" class="btn btn-warning btn-large">중간 이탈</button>
+                </div>
+
+                <div id="attendanceStatus" class="status-display"></div>
+            </div>
+        </div>
+
+        <!-- 학생 출석 기록 -->
+        <div id="studentHistory" class="page">
+            <nav class="navbar">
+                <div class="navbar-content">
+                    <button id="backFromHistory" class="btn-back">← 돌아가기</button>
+                    <h2>출석 기록</h2>
+                </div>
+            </nav>
+
+            <div class="history-content">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>수업명</th>
+                            <th>날짜</th>
+                            <th>상태</th>
+                            <th>체크인 시간</th>
+                            <th>이탈 시간</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- 동적으로 생성됨 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 관리자 대시보드 -->
+        <div id="adminDashboard" class="page">
+            <nav class="navbar navbar-admin">
+                <div class="navbar-content">
+                    <h2>관리자 시스템</h2>
+                    <div class="user-info">
+                        <span id="adminName"></span>
+                        <button id="adminLogout" class="btn btn-secondary btn-sm">로그아웃</button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="admin-container">
+                <aside class="admin-sidebar">
+                    <button class="sidebar-btn active" data-page="attendance-status">
+                        📊 출석 현황
+                    </button>
+                    <button class="sidebar-btn" data-page="class-management">
+                        📝 수업 관리
+                    </button>
+                    <button class="sidebar-btn" data-page="user-management">
+                        👥 수강생 관리
+                    </button>
+                    <button class="sidebar-btn" data-page="individual-attendance">
+                        👤 개인별 조회
+                    </button>
+                </aside>
+
+                <main class="admin-content">
+                    <!-- 출석 현황 -->
+                    <div id="attendanceStatus" class="admin-section active">
+                        <h3>출석 현황</h3>
+                        <div class="filter-group">
+                            <select id="filterDivision" class="form-control">
+                                <option value="">전체 사업단</option>
+                                <option value="3">사업단 3</option>
+                                <option value="4">사업단 4</option>
+                                <option value="5">사업단 5</option>
+                                <option value="6">사업단 6</option>
+                                <option value="7">사업단 7</option>
+                                <option value="8">사업단 8</option>
+                            </select>
+                            <input type="date" id="filterDate" class="form-control">
+                            <button id="applyFilter" class="btn btn-secondary">필터 적용</button>
+                            <button id="exportCSV" class="btn btn-success">CSV 내보내기</button>
+                        </div>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>학번</th>
+                                    <th>이름</th>
+                                    <th>사업단</th>
+                                    <th>수업명</th>
+                                    <th>상태</th>
+                                    <th>체크인 시간</th>
+                                    <th>이탈 시간</th>
+                                    <th>수정</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <!-- 동적으로 생성됨 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 수업 관리 -->
+                    <div id="classManagement" class="admin-section">
+                        <h3>수업 관리</h3>
+                        <button id="addClass" class="btn btn-primary">+ 수업 추가</button>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>수업명</th>
+                                    <th>기간</th>
+                                    <th>시작 시간</th>
+                                    <th>수업 날짜</th>
+                                    <th>사업단</th>
+                                    <th>수정</th>
+                                    <th>삭제</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classTableBody">
+                                <!-- 동적으로 생성됨 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 수강생 관리 -->
+                    <div id="userManagement" class="admin-section">
+                        <h3>수강생 관리</h3>
+                        <button id="addUser" class="btn btn-primary">+ 수강생 추가</button>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>학번</th>
+                                    <th>이름</th>
+                                    <th>사업단</th>
+                                    <th>역할</th>
+                                    <th>수정</th>
+                                    <th>삭제</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody">
+                                <!-- 동적으로 생성됨 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 개인별 조회 -->
+                    <div id="individualAttendance" class="admin-section">
+                        <h3>개인별 출석 조회</h3>
+                        <div class="filter-group">
+                            <select id="filterStudent" class="form-control">
+                                <option value="">수강생 선택</option>
+                                <!-- 동적으로 생성됨 -->
+                            </select>
+                            <button id="searchStudent" class="btn btn-secondary">조회</button>
+                        </div>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>수업명</th>
+                                    <th>날짜</th>
+                                    <th>상태</th>
+                                    <th>체크인 시간</th>
+                                    <th>이탈 시간</th>
+                                </tr>
+                            </thead>
+                            <tbody id="individualTableBody">
+                                <!-- 동적으로 생성됨 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- 모달 - 수업 추가/수정 -->
+        <div id="classModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>수업 추가/수정</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="classForm">
+                    <div class="form-group">
+                        <label for="className">수업명</label>
+                        <input type="text" id="className" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="classDivision">사업단</label>
+                        <select id="classDivision" required>
+                            <option value="">선택</option>
+                            <option value="3">사업단 3</option>
+                            <option value="4">사업단 4</option>
+                            <option value="5">사업단 5</option>
+                            <option value="6">사업단 6</option>
+                            <option value="7">사업단 7</option>
+                            <option value="8">사업단 8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="classPeriod">기간 (분)</label>
+                        <input type="number" id="classPeriod" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="classStartTime">시작 시간</label>
+                        <input type="time" id="classStartTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="classDate">수업 날짜</label>
+                        <input type="date" id="classDate" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-full">저장</button>
+                        <button type="button" class="btn btn-secondary btn-full modal-close-btn">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 모달 - 수강생 추가/수정 -->
+        <div id="userModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>수강생 추가/수정</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="userForm">
+                    <div class="form-group">
+                        <label for="userName">이름</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userStudentId">학번</label>
+                        <input type="text" id="userStudentId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userDivision">사업단</label>
+                        <select id="userDivision" required>
+                            <option value="">선택</option>
+                            <option value="3">사업단 3</option>
+                            <option value="4">사업단 4</option>
+                            <option value="5">사업단 5</option>
+                            <option value="6">사업단 6</option>
+                            <option value="7">사업단 7</option>
+                            <option value="8">사업단 8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPassword">비밀번호</label>
+                        <input type="password" id="userPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-full">저장</button>
+                        <button type="button" class="btn btn-secondary btn-full modal-close-btn">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 모달 - 출석 수정 -->
+        <div id="editAttendanceModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>출석 상태 수정</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="editAttendanceForm">
+                    <div class="form-group">
+                        <label for="editStatus">상태</label>
+                        <select id="editStatus" required>
+                            <option value="present">출석</option>
+                            <option value="late">지각</option>
+                            <option value="absent">결석</option>
+                            <option value="online">온라인</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCheckInTime">체크인 시간</label>
+                        <input type="time" id="editCheckInTime">
+                    </div>
+                    <div class="form-group">
+                        <label for="editEarlyDepartureTime">이탈 시간</label>
+                        <input type="time" id="editEarlyDepartureTime">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="editEarlyDeparture">
+                            중간 이탈
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-full">저장</button>
+                        <button type="button" class="btn btn-secondary btn-full modal-close-btn">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script src="student.js"></script>
+    <script src="admin.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
